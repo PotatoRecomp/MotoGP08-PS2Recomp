@@ -1,0 +1,382 @@
+# MotoGP 08 USA recompiler config
+
+[elf]
+path = "assets/SLUS_218.11"
+entry = 0x00100008
+out = "generated/game"
+library = "MotoGP08.dll"
+partitions = 64
+data_ranges = [
+    [0x004FBF80, 0x005F0180],
+    [0x005F0A80, 0x005FF000],
+]
+
+[functions]
+0x0015F5B0 = 0
+0x001C1240 = 0
+0x001C1260 = 0
+0x001C3518 = 0
+0x001C3558 = 0
+0x001C3578 = 0
+0x001C35E0 = 0
+0x001C35F0 = 0
+0x001C3758 = 0
+0x001C3828 = 0
+0x001ECD20 = 0
+0x001ECD40 = 0
+0x001FCD10 = 0
+0x001FCDA0 = 0
+0x001FE860 = 0
+0x001FEE20 = 0
+0x001FEE40 = 0
+0x001FFA00 = 0
+0x001FFEA0 = 0
+0x001FFEC0 = 0
+0x001FFEE0 = 0
+0x001FFF00 = 0
+0x001FFF10 = 0
+0x00201D80 = 0
+0x00201E00 = 0
+0x00201E10 = 0
+0x00207930 = 0
+0x00214220 = 0
+0x00214260 = 0
+0x00214290 = 0
+0x002142C0 = 0
+0x0044C340 = 0
+0x004BF9B0 = 0
+
+# PS2 SDK symbols
+[symbols]
+sceSifInitCmd          = 0x00109980
+sceSifExitCmd          = 0x00109C00
+sceSifInitRpc          = 0x0010A0E0
+sceSifExitRpc          = 0x0010A280
+sceSifBindRpc          = 0x0010A888
+sceSifCallRpc          = 0x0010AA68
+sceSifCheckStatRpc     = 0x0010AC68
+sceSifGetOtherData     = 0x0010AF90
+
+sceOpen                = 0x0010BEA8
+sceClose               = 0x0010C138
+sceLseek               = 0x0010C2B0
+sceRead                = 0x0010C4F0
+sceWrite               = 0x0010C760
+
+sceSifInitIopHeap      = 0x0010EDD0
+sceSifAllocIopHeap     = 0x0010EE58
+sceSifAllocSysMemory   = 0x0010EEC8
+sceSifFreeIopHeap      = 0x0010EF48
+sceSifFreeSysMemory    = 0x0010EFC0
+
+sceSifLoadFileInit     = 0x0010F320
+sceSifLoadModuleBuffer = 0x0010FAB8
+sceSifLoadModule       = 0x0010FD20
+sceSifRebootIop        = 0x00110080
+sceSifSyncIop          = 0x00110200
+
+sceMcInit              = 0x0011CE20
+sceMcOpen              = 0x0011D230
+sceMcMkdir             = 0x0011D358
+sceMcClose             = 0x0011D390
+sceMcSeek              = 0x0011D450
+sceMcRead              = 0x0011D5E0
+sceMcWrite             = 0x0011D6F8
+sceMcSync              = 0x0011D870
+sceMcGetInfo           = 0x0011D990
+sceMcGetDir            = 0x0011DB80
+sceMcChdir             = 0x0011DD60
+sceMcFormat            = 0x0011DEA0
+sceMcDelete            = 0x0011DF70
+sceMcFlush             = 0x0011E090
+sceMcSetFileInfo       = 0x0011E150
+
+sceCdDiskReady         = 0x0011EC60
+sceCdNcmdDiskReady     = 0x0011EF60
+sceCdSync              = 0x0011F170
+sceCdSyncS             = 0x0011F210
+sceCdInit              = 0x0011F488
+sceCdSearchFile        = 0x0011F770
+sceCdLayerSearchFile   = 0x0011F988
+sceCdMmode             = 0x0011FC60
+sceCdReadClock         = 0x0011FD58
+
+sceSdRemoteInit        = 0x00136E88
+sceSdTransToIOP        = 0x00136F38
+sceSdRemote            = 0x00136FE0
+
+sceMpegInit            = 0x00131D70
+sceMpegCreate          = 0x001311C8
+sceMpegDelete          = 0x00131E20
+sceMpegAddBs           = 0x00131E28
+sceMpegGetPicture      = 0x00131E68
+sceMpegReset           = 0x00131F08
+sceMpegIsEnd           = 0x00131F88
+sceMpegAddCallback     = 0x00131FE0
+sceMpegDemuxPss        = 0x00136440
+sceMpegAddStrCallback  = 0x00136460
+
+# VU1 programs compiled ahead of time
+[[vu1_program]]
+hash = "0x56d98cdbf5a350d8"
+entry = 0x0000
+elf = 0x005895F0
+base = 0x0000
+size = 0x0DD8
+
+[[vu1_program]]
+hash = "0x5807d14ab2b4976a"
+entry = 0x0000
+elf = 0x005B2A20
+base = 0x0000
+size = 0x05F8
+
+[[vu1_program]]
+hash = "0x5841c00e35743be6"
+entry = 0x0000
+elf = 0x0056A3F0
+base = 0x0000
+size = 0x0D38
+fast = true
+
+[[vu1_program]]
+hash = "0x61d1f39a384673d2"
+entry = 0x0000
+elf = 0x005403B0
+base = 0x0000
+size = 0x0D08
+fast = true
+
+[[vu1_program]]
+hash = "0x68473b74dee39313"
+entry = 0x0000
+elf = 0x005AF6F0
+base = 0x0000
+size = 0x1658
+fast = true
+
+[[vu1_program]]
+hash = "0x6bac70e723b831b5"
+entry = 0x0000
+elf = 0x00542E10
+base = 0x0000
+size = 0x0D30
+fast = true
+
+[[vu1_program]]
+hash = "0x72139997894ed447"
+entry = 0x0000
+elf = 0x005AE8D0
+base = 0x0000
+size = 0x0DF8
+fast = true
+
+[[vu1_program]]
+hash = "0x9edcfc624bc9aa3f"
+entry = 0x0000
+elf = 0x004FC560
+base = 0x0000
+size = 0x0168
+
+[[vu1_program]]
+hash = "0xaa741ee8e5aa2674"
+entry = 0x0000
+elf = 0x0057EA10
+base = 0x0000
+size = 0x0388
+fast = true
+
+[[vu1_program]]
+hash = "0xbd6231cb7a4be569"
+entry = 0x0000
+elf = 0x0058EC90
+base = 0x0000
+size = 0x0E38
+
+[[vu1_program]]
+hash = "0xc7b37cc5d12354fe"
+entry = 0x0000
+elf = 0x00539210
+base = 0x0000
+size = 0x0D90
+fast = true
+
+[[vu1_program]]
+hash = "0xf547a5b824b0ea1b"
+entry = 0x0000
+elf = 0x00587340
+base = 0x0000
+size = 0x0568
+
+[[vu1_program]]
+hash = "0x24e5cc96e2ef26b4"
+entry = 0x0110
+elf = 0x0053CBD0
+base = 0x0000
+size = 0x0D08
+fast = true
+
+[[vu1_program]]
+hash = "0x5ce16450a5c30b48"
+entry = 0x0138
+elf = 0x0053E660
+base = 0x0000
+size = 0x0D30
+fast = true
+
+[[vu1_program]]
+hash = "0xf846ee3fe679a049"
+entry = 0x0140
+elf = 0x0056A3F0
+base = 0x0000
+size = 0x0D38
+fast = true
+
+[[vu1_program]]
+hash = "0xbb0ccd7e5f0f7f63"
+entry = 0x0198
+elf = 0x00539210
+base = 0x0000
+size = 0x0D90
+fast = true
+
+[[vu1_program]]
+hash = "0x4da023f4fded4335"
+entry = 0x0350
+elf = 0x005AF6F0
+base = 0x0000
+size = 0x1658
+fast = true
+
+[[vu1_program]]
+hash = "0xdba24263b8eb4d21"
+entry = 0x0350
+elf = 0x005AE8D0
+base = 0x0000
+size = 0x0DF8
+fast = true
+
+[[vu1_program]]
+hash = "0x46667943ca864273"
+entry = 0x04C8
+elf = 0x0057EA10
+base = 0x0000
+size = 0x2090
+fast = true
+
+[[vu1_program]]
+hash = "0x021a07dfa01b97ce"
+entry = 0x05D0
+elf = 0x005B2A20
+base = 0x0000
+size = 0x05F8
+
+[[vu1_program]]
+hash = "0x92a10646ecea391e"
+entry = 0x0D08
+elf = 0x005403B0
+base = 0x0000
+size = 0x2A10
+fast = true
+
+[[vu1_program]]
+hash = "0xb8e19b64e251f222"
+entry = 0x0D90
+elf = 0x00539210
+base = 0x0000
+size = 0x3968
+fast = true
+
+[[vu1_program]]
+hash = "0x6d70769180461c38"
+entry = 0x0DF8
+elf = 0x005AE8D0
+base = 0x0000
+size = 0x0E08
+fast = true
+
+[[vu1_program]]
+hash = "0x27d1d8d146088140"
+entry = 0x0E50
+elf = 0x00542E10
+base = 0x0000
+size = 0x2AA8
+fast = true
+
+[[vu1_program]]
+hash = "0xcd85dfd96b5f7d51"
+entry = 0x0E88
+elf = 0x0056A3F0
+base = 0x0000
+size = 0x29E0
+fast = true
+
+[[vu1_program]]
+hash = "0xd5879bcb86b398e5"
+entry = 0x1300
+elf = 0x00542E10
+base = 0x0000
+size = 0x2AA8
+fast = true
+
+[[vu1_program]]
+hash = "0x2fab769180365949"
+entry = 0x1658
+elf = 0x005AF6F0
+base = 0x0000
+size = 0x1668
+fast = true
+
+[[vu1_program]]
+hash = "0xa616238a49010957"
+entry = 0x1FF8
+elf = 0x00539210
+base = 0x0000
+size = 0x3968
+fast = true
+
+[[vu1_program]]
+hash = "0xd7a4f691825dc425"
+entry = 0x2768
+elf = 0x0056A3F0
+base = 0x0000
+size = 0x2778
+fast = true
+
+[[vu1_program]]
+hash = "0x82df3691824df4a3"
+entry = 0x2A10
+elf = 0x005403B0
+base = 0x0000
+size = 0x2A20
+fast = true
+
+[[vu1_program]]
+hash = "0x8792f691824c049e"
+entry = 0x2AA8
+elf = 0x00542E10
+base = 0x0000
+size = 0x2AB8
+fast = true
+
+[[vu1_program]]
+hash = "0x891536918245e698"
+entry = 0x2B50
+elf = 0x005895F0
+base = 0x0000
+size = 0x2B60
+
+[[vu1_program]]
+hash = "0x3e34f691826925f1"
+entry = 0x3968
+elf = 0x00539210
+base = 0x0000
+size = 0x3978
+fast = true
+
+[[vu1_program]]
+hash = "0x025f3691826df7c3"
+entry = 0x3A10
+elf = 0x0058EC90
+base = 0x0000
+size = 0x3A20

@@ -1,0 +1,39 @@
+# Game files
+assets/
+*.iso
+*.chd
+*.cue
+*.bin
+*.elf
+*.irx
+SLUS_*
+
+# Generated code and builds
+generated/
+out/
+build/
+sdk/
+*.zip
+*.apk
+*.aab
+*.exe
+*.dll
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+
+# Runtime files
+logs/
+reports/
+memcards*/
+CrashDumps/
+settings.toml
+*.log
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.iml

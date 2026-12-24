@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">UPDATE AVAILABLE</string>
+    <string name="update_download">DOWNLOAD</string>
+    <string name="update_later">LATER</string>
+
+    <string name="tab_credits">Credits</string>
+    <string name="sec_support">Support</string>
+    <string name="opt_support_dev">Support the Developer</string>
+    <string name="btn_donate">DONATE</string>
+</resources>
