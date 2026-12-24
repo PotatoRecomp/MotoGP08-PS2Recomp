@@ -1,0 +1,182 @@
+plugins {
+    id "com.android.application"
+}
+
+def gameRoot = file("../..")
+def sdkDir = [
+        new File(gameRoot, "sdk"),
+        new File(gameRoot, "../PS2-ELFRecomp")
+].find { new File(it, "cmake/Ps2Recomp.cmake").exists() }
+if (sdkDir == null) {
+    throw new GradleException("PS2-ELFRecomp SDK not found in sdk/ or ../PS2-ELFRecomp")
+}
+
+def readGameInfoField = { String field ->
+    def f = new File(gameRoot, "src/common/game_info.cpp")
+    if (!f.exists()) return null
+    def text = f.getText("UTF-8").replace("\uFEFF", "")
+    def m = (text =~ /\.\Q${field}\E\s*=\s*(?:u8|L)?"([^"]+)"/)
+    return m.find() ? m.group(1) : null
+}
+
+def escapeAndroidString = { String s ->
+    return s.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("'", "\\'")
+            .replace("\"", "\\\"")
+}
+
+def gameTitle = readGameInfoField("short_title")
+        ?: readGameInfoField("title")
+        ?: readGameInfoField("name")
+        ?: "PS2Recomp"
+def gameTitleRes = escapeAndroidString(gameTitle)
+def storageFolderRaw = (readGameInfoField("storage_folder")
+        ?: readGameInfoField("name")
+        ?: readGameInfoField("short_title")
+        ?: "PS2Recomp").trim()
+if (storageFolderRaw.isEmpty()) {
+    storageFolderRaw = "PS2Recomp"
+}
+def storageFolderRes = escapeAndroidString(storageFolderRaw)
+def gameIdRaw = (readGameInfoField("log") ?: readGameInfoField("name") ?: "game")
+        .toLowerCase(Locale.ROOT)
+        .findAll { c -> (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' }
+        .join("")
+if (gameIdRaw.isEmpty() || Character.isDigit(gameIdRaw.charAt(0))) {
+    gameIdRaw = "g" + gameIdRaw
+}
+
+def localDepsDir = [
+        new File(gameRoot, "out/build/release/_deps"),
+        new File(gameRoot, "../HCTP-PS2Recomp/out/build/release/_deps")
+].find { new File(it, "sdl3-src/CMakeLists.txt").exists() }
+        ?: new File(gameRoot, "out/build/release/_deps")
+def cachedSdlDir = new File(localDepsDir, "sdl3-src")
+def sdlDir = new File(cachedSdlDir, "CMakeLists.txt").exists() ? cachedSdlDir : file("../third_party/SDL")
+def sdlTag = "release-3.4.16"
+tasks.register("fetchSDL") {
+    onlyIf { !new File(sdlDir, "CMakeLists.txt").exists() }
+    doLast {
+        exec {
+            commandLine "git", "clone", "--depth", "1", "--branch", sdlTag,
+                    "https://github.com/libsdl-org/SDL.git", sdlDir.absolutePath
+        }
+    }
+}
+preBuild.dependsOn "fetchSDL"
+
+android {
+    namespace "com.ps2recomp.android"
+    compileSdkVersion "android-36.1"
+    ndkVersion "30.0.16248370"
+    buildToolsVersion "37.0.0"
+
+    defaultConfig {
+        applicationId "org.potatorecomp.${gameIdRaw}"
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+        resValue "string", "app_name", gameTitleRes
+        resValue "string", "storage_folder", storageFolderRes
+
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+        externalNativeBuild {
+            cmake {
+                targets "main", "hook_impl", "main_hook"
+                def cmakeArgs = [
+                        "-DCMAKE_BUILD_TYPE=Release",
+                        "-DANDROID_STL=c++_shared",
+                        "-DFETCHCONTENT_SOURCE_DIR_SDL3=${sdlDir.absolutePath.replace('\\', '/')}"
+                ]
+                def cachedToml = new File(localDepsDir, "tomlplusplus-src")
+                if (new File(cachedToml, "CMakeLists.txt").exists()) {
+                    cmakeArgs.add("-DFETCHCONTENT_SOURCE_DIR_TOMLPLUSPLUS=${cachedToml.absolutePath.replace('\\', '/')}")
+                }
+                def cachedVk = new File(localDepsDir, "vulkan_headers-src")
+                if (new File(cachedVk, "CMakeLists.txt").exists()) {
+                    cmakeArgs.add("-DFETCHCONTENT_SOURCE_DIR_VULKAN_HEADERS=${cachedVk.absolutePath.replace('\\', '/')}")
+                }
+                def cachedChdr = new File(localDepsDir, "libchdr-src")
+                if (new File(cachedChdr, "CMakeLists.txt").exists()) {
+                    cmakeArgs.add("-DFETCHCONTENT_SOURCE_DIR_LIBCHDR=${cachedChdr.absolutePath.replace('\\', '/')}")
+                }
+                def cachedStb = new File(localDepsDir, "stb-src")
+                if (new File(cachedStb, "stb_image.h").exists()) {
+                    cmakeArgs.add("-DFETCHCONTENT_SOURCE_DIR_STB=${cachedStb.absolutePath.replace('\\', '/')}")
+                }
+                def defaultPgoProfile = new File(gameRoot, "pgo/android-arm64.profdata")
+                if (project.hasProperty("pgoMode")) {
+                    cmakeArgs.add("-DPS2_PGO_MODE=${project.property('pgoMode').toString()}")
+                    if (project.hasProperty("pgoProfile")) {
+                        cmakeArgs.add("-DPS2_PGO_PROFILE=${project.property('pgoProfile').toString().replace('\\', '/')}")
+                    }
+                } else if (project.hasProperty("pgoProfile")) {
+                    cmakeArgs.add("-DPS2_PGO_MODE=USE")
+                    cmakeArgs.add("-DPS2_PGO_PROFILE=${project.property('pgoProfile').toString().replace('\\', '/')}")
+                } else if (defaultPgoProfile.exists()) {
+                    cmakeArgs.add("-DPS2_PGO_MODE=USE")
+                    cmakeArgs.add("-DPS2_PGO_PROFILE=${defaultPgoProfile.absolutePath.replace('\\', '/')}")
+                }
+                arguments(*cmakeArgs)
+            }
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            externalNativeBuild {
+                cmake {
+                    arguments "-DCMAKE_BUILD_TYPE=Release"
+                }
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "../../CMakeLists.txt"
+            version "4.1.2"
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += [
+                    new File(sdkDir, "android/java"),
+                    new File(sdlDir, "android-project/app/src/main/java")
+            ]
+            assets.srcDirs += [
+                    new File(sdkDir, "android/assets")
+            ]
+            res.srcDirs += [
+                    new File(sdkDir, "android/res")
+            ]
+        }
+        release {
+            assets.srcDirs += [new File(gameRoot, "android/touch")]
+        }
+        debug {
+            assets.srcDirs += [new File(gameRoot, "android/touch")]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
