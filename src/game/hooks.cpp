@@ -1338,6 +1338,25 @@ private:
                 }
             }
         }
+        // Session countdown: its pill can be drawn after the rest of the top left block.
+        std::vector<uint32_t> timer;
+        Box pill{};
+        for (size_t i = hud; i < nb; ++i) {
+            const auto& b = f.batches[i];
+            if (b.tex_is_rt || is_text(b) || static_cast<size_t>(b.first_vertex) + b.vertex_count > nv) continue;
+            for (uint32_t off = 0; off + 3u <= b.vertex_count; off += 3u) {
+                const uint32_t v = b.first_vertex + off;
+                const Box q = box_of(v, 3u);
+                if (placed[v] || q.x0 < 20.0f || q.x1 > 135.0f || q.y0 < 9.0f || q.y1 > 38.0f) continue;
+                timer.push_back(v);
+                pill.x0 = std::min(pill.x0, q.x0); pill.x1 = std::max(pill.x1, q.x1);
+                pill.y0 = std::min(pill.y0, q.y0); pill.y1 = std::max(pill.y1, q.y1);
+            }
+        }
+        if (!timer.empty() && pill.x0 <= 30.0f && pill.x1 - pill.x0 >= 40.0f && pill.y1 - pill.y0 >= 15.0f) {
+            for (const uint32_t v : timer) move(v, 3u, -shift);
+            rows.push_back(pill);
+        }
         auto in_row = [&](const Box& q) {
             const float mid = 0.5f * (q.y0 + q.y1);
             return std::any_of(rows.begin(), rows.end(), [&](const Box& r) {
