@@ -1,9 +1,9 @@
 {
-  "versionCode": 1,
-  "versionName": "0.1.0",
+  "versionCode": 2,
+  "versionName": "0.1.1",
   "url": "https://github.com/PotatoRecomp/MotoGP08-PS2Recomp/releases/latest",
   "notes": {
-    "en": "First release.",
-    "id": "Rilis pertama."
+    "en": "Improved performance and bug fixes.",
+    "id": "Peningkatan performa dan perbaikan bug."
   }
 }
